@@ -1,4 +1,5 @@
 ﻿using hospital_redemtion.data;
+using hospital_redemtion.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
@@ -46,6 +47,27 @@ namespace hospital_redemtion.Controllers
             {
                 status = 200,
                 value
+            });
+        }
+
+        [HttpGet("GetAllDoctor")]
+        public IActionResult GetAllDoctor(int id)
+        {
+            // var doctors = identity.Appointment.GroupBy(a => a.DoctorID).Select(a=> new { DoctorID = a.Key , Count = a.Count() });
+            var doctors = identity.Doctors
+                .Join(
+                    identity.Appointment,
+                    d => d.DoctorID,
+                    a => a.DoctorID,
+                    (d, a) => new
+                    {
+                        d,
+                        a
+                    });
+            return Ok(new
+            {
+                status = 200,
+                doctors
             });
         }
 
