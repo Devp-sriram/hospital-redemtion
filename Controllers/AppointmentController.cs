@@ -54,16 +54,13 @@ namespace hospital_redemtion.Controllers
         public IActionResult GetAllDoctor(int id)
         {
             // var doctors = identity.Appointment.GroupBy(a => a.DoctorID).Select(a=> new { DoctorID = a.Key , Count = a.Count() });
-            var doctors = identity.Doctors
-                .Join(
-                    identity.Appointment,
-                    d => d.DoctorID,
-                    a => a.DoctorID,
-                    (d, a) => new
-                    {
-                        d,
-                        a
-                    });
+            var doctors = from doctor in identity.Doctors
+                          join appointments in identity.Appointment
+                          on doctor.DoctorID equals appointments.DoctorID
+                          // into busyDoctors
+                          // from doc in busyDoctors.DefaultIfEmpty()
+                           select new { doctor , appointments };
+
             return Ok(new
             {
                 status = 200,
